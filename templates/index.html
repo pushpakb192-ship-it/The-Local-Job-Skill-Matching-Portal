@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Find jobs near you{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-decoration hero-decoration-one"></div><div class="hero-decoration hero-decoration-two"></div>
+  <div class="container hero-grid">
+    <div class="hero-content">
+      <div class="eyebrow eyebrow-light"><span class="sparkle">✳</span> WORK LOCAL. GROW BIG.</div>
+      <h1>Your next<br>opportunity is <em>closer</em><br>than you think<span class="hero-dot">.</span></h1>
+      <p>Discover local jobs and internships matched to your skills, interests, and location. Made for the way communities work.</p>
+      <a class="btn btn-lime" href="#find-jobs">Explore opportunities <span aria-hidden="true">↗</span></a>
+      <div class="hero-socialproof"><span class="avatar-group"><span>👩‍💻</span><span>👨‍🎓</span><span>🧑‍💼</span></span><span>Built for students, job seekers & local businesses</span></div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-orbit hero-orbit-a"></div><div class="hero-orbit hero-orbit-b"></div>
+      <div class="floating-pill floating-pill-top"><span>📍</span> Jobs near your location</div>
+      <div class="visual-card">
+        <div class="visual-card-top"><span class="visual-icon">✦</span><span class="micro-tag">SKILL MATCH</span></div>
+        <h3>Find where<br>you fit.</h3>
+        <div class="match-row"><span>Python Developer</span><strong>92% match</strong></div>
+        <div class="progress-track"><span style="width:92%"></span></div>
+        <div class="match-row"><span>Web Development</span><strong>78% match</strong></div>
+        <div class="progress-track"><span style="width:78%"></span></div>
+        <div class="match-row"><span>Data Analyst</span><strong>64% match</strong></div>
+        <div class="progress-track"><span style="width:64%"></span></div>
+        <div class="visual-card-bottom">Your skills. Your distance. Your future. <span>↗</span></div>
+      </div>
+      <div class="floating-pill floating-pill-bottom"><span class="check-icon">✓</span> Easier job discovery</div>
+    </div>
+  </div>
+  <div class="container stats-strip"><div><strong>{{ counts.jobs }}+</strong><span>Opportunities</span></div><span class="stats-separator"></span><div><strong>{{ counts.cities }}</strong><span>Local cities</span></div><span class="stats-separator"></span><div><strong>85:15</strong><span>Skill match formula</span></div></div>
+</section>
+<section class="jobs-section" id="find-jobs">
+  <div class="container">
+    <div class="section-intro"><div><div class="eyebrow">FIND YOUR NEXT STEP</div><h2>Explore opportunities<span class="text-green">.</span></h2><p>Use your skills and location to discover your best-fit local work.</p></div><span class="section-doodle" aria-hidden="true">↗</span></div>
+    <div class="search-panel" id="job-search-panel">
+      <form id="search-form" novalidate>
+        <div class="search-main-row">
+          <label class="input-group"><span class="input-icon">⌕</span><span class="sr-only">Keyword or job title</span><input name="q" id="search-keyword" type="search" placeholder="Job title, skill, or company" autocomplete="off"></label>
+          <label class="input-group"><span class="input-icon">⌖</span><span class="sr-only">Town, city or PIN code</span><input name="place" id="search-place" type="text" placeholder="Town, city or PIN code" autocomplete="off"></label>
+          <button type="button" class="btn btn-location" id="use-location" title="Use your current GPS location">◎ Use GPS</button>
+          <button type="submit" class="btn btn-primary btn-search" id="search-submit">Search jobs <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="search-filters">
+          <label>Job type<select name="job_type" id="filter-type"><option value="">Any type</option>{% for type in job_types %}<option>{{ type }}</option>{% endfor %}</select></label>
+          <label>Within<select name="max_distance" id="filter-distance"><option value="">Any distance</option><option value="10">10 km</option><option value="25">25 km</option><option value="50">50 km</option><option value="100">100 km</option><option value="250">250 km</option></select></label>
+          <label>Monthly salary<select name="min_salary" id="filter-salary"><option value="">Any salary</option><option value="10000">₹10,000+</option><option value="20000">₹20,000+</option><option value="30000">₹30,000+</option></select></label>
+          <label>My skills<input type="text" id="filter-skills" name="skills" placeholder="Python, SQL, HTML" value="{{ current_user['skills'] if current_user and current_user['role'] == 'seeker' else '' }}"></label>
+          <label>Sort by<select name="sort" id="filter-sort"><option value="newest">Newest first</option><option value="match">Best match</option><option value="nearest">Nearest first</option><option value="salary">Highest salary</option></select></label>
+        </div>
+      </form>
+      <div id="location-feedback" class="location-feedback" role="status" aria-live="polite"></div>
+    </div>
+    <div class="listings-toolbar"><div><h3>Open positions</h3><p id="results-summary">Loading opportunities…</p></div><button class="clear-filters" id="reset-filters" type="button">↺ Reset filters</button></div>
+    <div id="job-grid" class="job-grid" aria-live="polite"><div class="loading-placeholder">Loading job listings…</div></div>
+    <div id="results-empty" class="empty-state hidden"><div class="empty-icon">⌕</div><h3>No matches yet</h3><p>Try a wider distance, a different city, or fewer filters.</p><button type="button" class="btn btn-primary" id="empty-reset">Show all jobs</button></div>
+    <div class="demo-disclaimer">ⓘ Demo listings are fictional examples, not actual job offers. Real employers can create their own listings after registering.</div>
+  </div>
+</section>
+<section class="how-section" id="how-it-works"><div class="container"><div class="eyebrow">HOW LOCALMATCH WORKS</div><h2>Three simple steps to <em>what's next</em>.</h2><div class="steps-grid"><div class="step-card"><div class="step-icon">01<span>↗</span></div><h3>Tell us about you</h3><p>Enter your skills or create a job seeker profile to personalize your matches.</p></div><div class="step-card"><div class="step-icon">02<span>⌖</span></div><h3>Search nearby</h3><p>Choose a city or share your location to see opportunities within your preferred distance.</p></div><div class="step-card"><div class="step-icon">03<span>✦</span></div><h3>Find your fit</h3><p>Compare matches, read the requirements, and send your application directly.</p></div></div></div></section>
+<section class="cta-section"><div class="container cta-grid"><div><div class="eyebrow eyebrow-light">FOR LOCAL BUSINESSES</div><h2>Good people.<br>Great teams.</h2><p>Reach motivated talent in your community. Publish a role and manage applications in one place.</p></div><a class="btn btn-lime" href="{{ url_for('job_new') if current_user and current_user['role']=='employer' else url_for('register') }}">Post a job <span aria-hidden="true">↗</span></a></div></section>
+{% endblock %}

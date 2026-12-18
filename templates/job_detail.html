@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ job['title'] }}{% endblock %}
+{% block content %}
+<section class="inner-bg detail-shell"><div class="container">
+  <a class="back-link" href="{{ url_for('index') }}#find-jobs">← Back to opportunities</a>
+  <div class="detail-layout"><div>
+    <div class="detail-header card-surface">
+      <div class="detail-company-icon">{{ job['company'][0]|upper }}</div>
+      <div class="eyebrow">{{ job['job_type'] }} · {{ job['work_mode'] }}</div>
+      <h1>{{ job['title'] }}</h1>
+      <p class="detail-company">{{ job['company'] }}</p>
+      <div class="detail-pills"><span>⌖ {{ job['city'] }}</span><span>◷ {{ job['job_type'] }}</span><span>✦ {{ job['work_mode'] }}</span></div>
+      {% if not job['active'] %}<span class="status status-rejected">Closed listing</span>{% endif %}
+    </div>
+    <article class="detail-body card-surface"><h2>About this opportunity</h2><p class="long-copy">{{ job['description'] }}</p><hr><h2>Required skills</h2><div class="skill-list">{% for skill in job['required_skills']|skills %}<span class="skill-tag">{{ skill }}</span>{% else %}<span>No specific skills required</span>{% endfor %}</div><h2>Good to have</h2><div class="skill-list">{% for skill in job['bonus_skills']|skills %}<span class="skill-tag muted-tag">{{ skill }}</span>{% else %}<span>No additional skills listed</span>{% endfor %}</div><hr><p class="hint-text">Please verify any listing and employer independently before sharing personal details. Never pay to apply for a job.</p></article>
+  </div><aside>
+    <div class="apply-card card-surface"><div class="eyebrow">COMPENSATION</div><div class="detail-salary">{{ job['salary_min']|inr }} <span>–</span> {{ job['salary_max']|inr }}</div><p class="salary-caption">per month · estimated range</p>
+      {% if match is not none %}<div class="match-highlight"><span>YOUR SKILL MATCH</span><strong>{{ match }}%</strong><div class="progress-track"><span style="width:{{ match }}%"></span></div></div>{% endif %}
+      {% if current_user and current_user['role']=='seeker' %}
+        {% if application %}<div class="applied-notice">✓ Already applied<br><small>Status: {{ application['status'] }}</small></div>
+        {% elif job['active'] %}<form method="post" action="{{ url_for('apply_to_job',job_id=job['id']) }}" class="stacked-form"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><label>Short cover note (optional)<textarea name="cover_note" rows="4" maxlength="1500" placeholder="Why would you be a great fit?"></textarea></label><button type="submit" class="btn btn-primary btn-full">Apply now ↗</button></form>{% endif %}
+      {% elif current_user and current_user['role']=='employer' %}
+        {% if current_user['id'] == job['employer_id'] %}<a class="btn btn-primary btn-full" href="{{ url_for('job_edit',job_id=job['id']) }}">Edit this listing ↗</a>{% else %}<div class="aside-message">Sign in as a job seeker to apply.</div>{% endif %}
+      {% else %}<a class="btn btn-primary btn-full" href="{{ url_for('login') }}">Log in to apply ↗</a><p class="aside-helper">New here? <a href="{{ url_for('register') }}">Create a free account</a>.</p>{% endif %}
+    </div>
+    <div class="detail-aside-note">✳ <span>Built for your neighborhood, powered by your potential.</span></div>
+  </aside></div>
+</div></section>
+{% endblock %}

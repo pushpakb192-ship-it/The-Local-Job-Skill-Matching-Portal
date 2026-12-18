@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d5448">
+  <meta name="description" content="LocalMatch connects local talent and opportunities. Find jobs by skills, location, and distance.">
+  <title>{% block title %}LocalMatch{% endblock %} · Local opportunities, closer to you</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+  <script defer src="{{ url_for('static',filename='app.js') }}"></script>
+</head>
+<body>
+  <div class="top-ribbon"><span class="ribbon-dot"></span> Student-built local hiring portal <span class="ribbon-divider">·</span> Sample jobs are fictional and for demonstration</div>
+  <header class="site-header">
+    <div class="container header-content">
+      <a class="brand" href="{{ url_for('index') }}" aria-label="LocalMatch home">
+        <span class="brand-mark">L<span class="brand-mark-accent">M</span></span>
+        <span>Local<span class="brand-name-accent">Match</span><span class="brand-period">.</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}#find-jobs">Find jobs</a>
+        <a href="{{ url_for('index') }}#how-it-works">How it works</a>
+        {% if current_user %}<a href="{{ url_for('dashboard') }}">Dashboard</a>{% endif %}
+      </nav>
+      <div class="header-actions">
+        {% if current_user %}
+          <span class="nav-greeting">Hi, {{ current_user['name'].split()[0] }}</span>
+          {% if current_user['role'] == 'employer' %}
+          <a class="btn btn-primary btn-sm" href="{{ url_for('job_new') }}">+ Post a job</a>
+          {% else %}
+          <a class="btn btn-primary btn-sm" href="{{ url_for('dashboard') }}">My dashboard</a>
+          {% endif %}
+          <form action="{{ url_for('logout') }}" method="post" class="inline-form">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+          </form>
+        {% else %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('login') }}">Log in</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('register') }}">Get started <span aria-hidden="true">↗</span></a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}<div class="container flash-stack" role="status">
+    {% for category,message in messages %}
+      <div class="flash flash-{{ category }}"><span aria-hidden="true">{% if category == 'error' %}⚠{% elif category == 'success' %}✓{% else %}ⓘ{% endif %}</span> {{ message }}</div>
+    {% endfor %}
+  </div>{% endif %}
+  {% endwith %}
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><a class="brand footer-brand" href="{{ url_for('index') }}"><span class="brand-mark">LM</span><span>LocalMatch.</span></a><p>Connecting local talent with meaningful opportunities.</p></div>
+      <div class="footer-right"><a href="{{ url_for('index') }}#find-jobs">Explore jobs</a><a href="{{ url_for('register') }}">Create account</a><small>Made for learning · © 2026 LocalMatch</small></div>
+    </div>
+    <div class="container osm-credit">Location searches use <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> and Nominatim, when online.</div>
+  </footer>
+</body>
+</html>

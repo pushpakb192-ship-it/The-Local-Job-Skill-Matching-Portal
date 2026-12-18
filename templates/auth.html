@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Create account' if mode == 'register' else 'Log in' }}{% endblock %}
+{% block content %}
+<section class="inner-bg auth-bg"><div class="container auth-grid">
+  <div class="auth-story"><div class="eyebrow eyebrow-light">YOU BELONG HERE</div><h1>Big dreams.<br><em>Local beginnings.</em></h1><p>Turn your skills into opportunities, or find the right people to grow your team.</p><div class="auth-story-mark">✳</div></div>
+  <div class="form-card auth-card">
+    <div class="eyebrow">WELCOME TO LOCALMATCH</div>
+    <h2>{{ 'Create your account' if mode == 'register' else 'Welcome back' }}</h2>
+    <p class="form-intro">{{ 'Start exploring opportunities around you.' if mode == 'register' else 'Sign in to manage your jobs and applications.' }}</p>
+    <form method="post" class="stacked-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      {% if mode == 'register' %}
+      <label>Full name <span class="required">*</span><input name="name" maxlength="100" required placeholder="Your full name" value="{{ request.form.get('name','') }}"></label>
+      <label>I am a <span class="required">*</span><select name="role" required id="role-picker"><option value="seeker" {% if request.form.get('role') != 'employer' %}selected{% endif %}>Job seeker</option><option value="employer" {% if request.form.get('role') == 'employer' %}selected{% endif %}>Employer</option></select></label>
+      <label id="company-field" class="hidden">Organization / company <span class="required">*</span><input name="company" maxlength="120" placeholder="Business name" value="{{ request.form.get('company','') }}"></label>
+      {% endif %}
+      <label>Email address <span class="required">*</span><input name="email" type="email" autocomplete="email" required placeholder="you@example.com" value="{{ request.form.get('email','') }}"></label>
+      <label>Password <span class="required">*</span><input name="password" type="password" autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}" required minlength="8" placeholder="{{ 'At least 8 characters' if mode=='register' else 'Enter your password' }}"></label>
+      <button type="submit" class="btn btn-primary btn-full">{{ 'Create account' if mode == 'register' else 'Sign in' }} <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="switch-auth">{% if mode == 'register' %}Already have an account? <a href="{{ url_for('login') }}">Log in</a>{% else %}New to LocalMatch? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p>
+    {% if mode == 'login' %}<div class="demo-login"><strong>Try demo accounts (local use only)</strong><div><span>Seeker:</span> <code>student@localmatch.demo</code></div><div><span>Employer:</span> <code>employer@localmatch.demo</code></div><div><span>Password:</span> <code>Demo@1234</code></div></div>{% endif %}
+  </div>
+</div></section>
+{% endblock %}

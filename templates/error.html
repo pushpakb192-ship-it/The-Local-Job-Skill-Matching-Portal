@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}{{ code }} error{% endblock %}
+{% block content %}<section class="inner-bg error-page"><div class="container"><div class="error-number">{{ code }}</div><h1>Looks like a wrong turn.</h1><p>{{ message }}</p><a class="btn btn-primary" href="{{ url_for('index') }}">Return to homepage ↗</a></div></section>{% endblock %}
